@@ -12,8 +12,9 @@ postnominals:
   - PhD
   - MIEEE
 role: Phd Student at Tohoku University
-bio: |
-  Wireless Intelligence for Embodied Autonomy
+# The heading (headings.about in content/*/_index.md) only renders when bio is
+# non-empty, so keep an HTML comment here to show the heading with no body text.
+bio: '<!-- -->'
 
 affiliations:
   - name: Tough Robotics Lab

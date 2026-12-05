@@ -11,8 +11,9 @@ name:
 postnominals:
   - 博士後期課程
 role: 東北大学 博士後期課程 / Tough Robotics Lab
-bio: |
-  Wireless Intelligence for Embodied Autonomy
+# The heading (headings.about in content/*/_index.md) only renders when bio is
+# non-empty, so keep an HTML comment here to show the heading with no body text.
+bio: '<!-- -->'
 
 affiliations:
   - name: Tough Robotics Lab
