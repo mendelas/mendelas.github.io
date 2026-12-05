@@ -2,9 +2,9 @@
 title: Radio-Based Localization and ISAC for Autonomous Systems
 date: 2025-04-01
 summary: >
-  Research on Integrated Sensing and Communication (ISAC) for next-generation wireless
-  networks (6G/Beyond 5G), developing signal processing and protocol design methods
-  that simultaneously optimize robot localization accuracy and communication quality.
+  Using the wireless signals that robots already exchange, from Wi-Fi to next-generation
+  cellular networks, as a sensor for localization, and combining them with LiDAR and IMU in
+  SLAM. Part of a broader interest in Integrated Sensing and Communication (ISAC).
 tags:
   - ISAC
   - SLAM
@@ -19,39 +19,58 @@ links:
 
 ## Overview
 
-As autonomous systems — robots, vehicles, and drones — become increasingly integrated into society, their reliability hinges on two capabilities that have traditionally been treated separately: **knowing where they are** (localization) and **staying connected** (communication). This research challenges that separation.
+Robots, vehicles and drones are constantly sending and receiving radio signals to stay
+connected. Those signals are also shaped by the space they travel through: their delay, phase
+and frequency shift carry information about distance, direction and motion. The idea behind
+**Integrated Sensing and Communication (ISAC)** is to treat communication and sensing as one
+problem, so that the wireless link a robot already has can also tell it where it is.
 
-The emerging paradigm of **Integrated Sensing and Communication (ISAC)** proposes that a single wireless signal can simultaneously carry data and sense the physical environment. By jointly designing the communication waveform and the sensing algorithm, it becomes possible to extract high-quality positional information from signals that are already being transmitted for data exchange — with no additional hardware cost and no dedicated sensing bandwidth.
+I approach this from the robotics side. Rather than designing new networks, I ask how much
+useful information can be drawn from the signals that are already available, and how to combine
+it with the sensors robots already carry, such as LiDAR and IMUs, to make localization more
+robust.
 
-## Why 6G and Beyond 5G?
+## Why Radio?
 
-The transition to **6G** and **Beyond 5G** networks introduces several properties that make ISAC particularly powerful:
+Cameras and LiDAR are excellent sensors, but they share some weaknesses. They need a clear line
+of sight, they suffer in darkness, smoke and dust, and they struggle in long corridors or open
+spaces where the geometry repeats itself. Radio behaves differently: it does not depend on
+lighting or texture, and the position of a transmitter gives an absolute reference that does
+not drift over time.
 
-- **Millimeter-wave and sub-terahertz frequencies** provide extremely fine range and angular resolution, enabling centimeter-level distance measurement.
-- **Massive MIMO antenna arrays** allow precise beamforming, making it feasible to resolve the direction of reflected signals from multiple scatterers simultaneously.
-- **Ultra-low latency** enables tight real-time feedback loops between sensing and control.
-- **Network densification** places access points close to robots, improving both coverage and geometric diversity for localization.
+6G and Beyond 5G networks will make this even more attractive. Wider bandwidths at higher
+frequencies give finer range resolution, large antenna arrays make it possible to measure the
+direction a signal arrives from, and denser deployments mean a robot will usually be within
+reach of several access points at once.
 
-These properties transform the wireless infrastructure itself into a dense, high-resolution sensor network — one that robots can exploit for state estimation without any dedicated sensing hardware.
+## Research Topics
 
-## Research Directions
+### Getting Usable Measurements out of Wi-Fi
 
-### Joint Waveform and Signal Processing Design
+Commodity Wi-Fi hardware reports channel state information (CSI), but its phase is corrupted by
+hardware offsets that rotate it from packet to packet. I work on correcting this phase rotation
+with the MUSIC algorithm, so that CSI can be used as a reliable measurement for sensing.
 
-Achieving good sensing performance while maintaining communication throughput requires careful co-design of the transmitted signal. This research develops waveform optimization frameworks that balance the mutual information of the communication channel against the Fisher information available for parameter estimation (range, Doppler, angle), formulating the problem as a constrained optimization over signal codebooks.
+### Velocity from Doppler Shift
 
-### Radio-Inertial and Radio-LiDAR Fusion
+When a robot moves, the frequency of the signal it receives shifts slightly. I have been
+estimating velocity from this Doppler shift, first with a software-defined radio (SDR) and then
+with ordinary Wi-Fi signals, as a measurement that complements wheel odometry and inertial
+sensing.
 
-Radio measurements alone — even from dense 6G infrastructure — are subject to multipath, NLOS (non-line-of-sight) errors, and geometric ambiguities. Tight fusion of radio observations with inertial measurement units (IMU) and LiDAR point clouds provides complementary information at different timescales and spatial resolutions. This research designs factor graph-based estimators that incorporate heterogeneous sensor modalities into a unified probabilistic framework.
+### Tightly Coupling Radio with LiDAR-IMU SLAM
 
-### SLAM with Radio Landmark Maps
+On their own, radio measurements are noisy and affected by multipath and non-line-of-sight
+propagation. Instead of fusing a radio-only position estimate after the fact, I feed the raw
+radio observations into a factor-graph-based LiDAR-IMU SLAM alongside the other sensors, so that
+each modality can correct the others where it is strongest.
 
-Beyond one-shot positioning, this research investigates how radio-based range and angle measurements can be incorporated into a SLAM pipeline. Access points act as radio landmarks with known or jointly estimated positions, enabling the robot to build a consistent map of the radio environment while correcting accumulated odometry drift — analogous to visual SLAM but robust to lighting and texture conditions.
+### Wi-Fi as a General-Purpose Sensor
 
-### Protocol-Level Sensing Integration
-
-At the network level, standard communication protocols (e.g., 5G NR) are not designed with sensing in mind. This research proposes extensions to reference signal structures and scheduling mechanisms that enable sensing-aware resource allocation, allowing base stations and user equipment to coordinate sensing measurements without sacrificing spectral efficiency.
+At NICT, I am extending this line of work toward using Wi-Fi signals more broadly as a sensor.
 
 ## Affiliation
 
-Conducted at the [Tough Robotics Laboratory](https://tr.is.tohoku.ac.jp/), Graduate School of Information Sciences, Tohoku University.
+Conducted at the [Tough Robotics Laboratory](https://tr.is.tohoku.ac.jp/), Graduate School of
+Information Sciences, Tohoku University. Parts of this work were carried out as a research
+assistant at AIST and NICT.
